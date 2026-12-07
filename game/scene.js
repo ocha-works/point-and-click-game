@@ -349,7 +349,7 @@ function paintWarmLight(ctx, state, timeSec) {
   }
   var dark = ctx.createRadialGradient(640, 300, 180, 640, 300, 780);
   dark.addColorStop(0, 'rgba(8,12,22,0)');
-  dark.addColorStop(1, 'rgba(8,12,22,0.45)');
+  dark.addColorStop(1, 'rgba(8,12,22,0.32)');
   ctx.fillStyle = dark;
   ctx.fillRect(0, 0, 1280, 720);
 }
