@@ -1,0 +1,264 @@
+/* 灯台守の最後の手紙 — the look of the cottage at dusk. */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #101623;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+}
+
+#stage {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #1b2436;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 1280px;
+  height: 720px;
+}
+
+/* Hotspots: a soft ring and a readable label, always visible. */
+.hotspot {
+  position: absolute;
+  padding: 0;
+  border: 2px dashed rgba(255, 226, 150, 0.0);
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.hotspot:hover,
+.hotspot:focus-visible {
+  border-color: rgba(255, 226, 150, 0.95);
+  background: rgba(255, 226, 150, 0.10);
+  outline: none;
+}
+
+.hotspot .hot-label {
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  transform: translate(-50%, -100%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(16, 22, 35, 0.88);
+  border: 1px solid rgba(255, 226, 150, 0.85);
+  color: #ffe296;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.hotspot .hot-dot {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffe296;
+  border: 2px solid #101623;
+  box-shadow: 0 0 0 3px rgba(255, 226, 150, 0.45);
+  animation: hotspot-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes hotspot-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255, 226, 150, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(255, 226, 150, 0.12); }
+}
+
+#cursor-hint {
+  position: absolute;
+  display: none;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(16, 22, 35, 0.92);
+  border: 1px solid #ffe296;
+  color: #fff6d8;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Bottom band: dialogue on the left, inventory strip on the right. */
+#hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 132px;
+  display: flex;
+  gap: 12px;
+  padding: 10px 14px 12px;
+  background: linear-gradient(to bottom, rgba(13, 18, 30, 0.0), rgba(13, 18, 30, 0.96) 22%);
+}
+
+#dialogue-box {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 226, 150, 0.55);
+  border-radius: 12px;
+  background: rgba(20, 28, 46, 0.92);
+}
+
+#speaker {
+  margin: 0 0 4px;
+  color: #ffe296;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+#dialogue-line {
+  margin: 0;
+  color: #f4efe2;
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+#inventory {
+  flex: 0 0 330px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 226, 150, 0.55);
+  border-radius: 12px;
+  background: rgba(20, 28, 46, 0.92);
+}
+
+#inventory-title {
+  margin: 0 0 6px;
+  color: #ffe296;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+#inventory-slots {
+  display: flex;
+  gap: 8px;
+}
+
+.inventory-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 8px 5px;
+  border: 1px solid rgba(244, 239, 226, 0.35);
+  border-radius: 10px;
+  background: rgba(244, 239, 226, 0.08);
+  color: #f4efe2;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.inventory-slot .item-icon {
+  display: block;
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.inventory-slot .item-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inventory-slot:hover { border-color: #ffe296; }
+
+.inventory-slot.selected {
+  border-color: #ffe296;
+  background: rgba(255, 226, 150, 0.22);
+  box-shadow: 0 0 0 2px rgba(255, 226, 150, 0.35);
+}
+
+.inventory-slot.empty {
+  color: rgba(244, 239, 226, 0.4);
+  cursor: default;
+}
+
+#inventory-hint {
+  margin: 6px 0 0;
+  color: rgba(244, 239, 226, 0.65);
+  font-size: 11px;
+}
+
+/* Ending overlay. */
+#ending {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 12, 22, 0.82);
+  z-index: 10;
+}
+
+#ending[hidden] { display: none; }
+
+#ending-card {
+  width: 680px;
+  padding: 28px 32px;
+  border: 1px solid #ffe296;
+  border-radius: 16px;
+  background: #141c2e;
+  text-align: center;
+}
+
+#ending-kicker {
+  margin: 0 0 6px;
+  color: #ffe296;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+}
+
+#ending-title {
+  margin: 0 0 14px;
+  color: #f4efe2;
+  font-size: 30px;
+}
+
+#ending-text,
+#ending-sub {
+  margin: 0 0 12px;
+  color: #e8e2d2;
+  font-size: 17px;
+  line-height: 1.7;
+  text-align: left;
+}
+
+#ending-restart {
+  margin-top: 6px;
+  padding: 10px 26px;
+  border: none;
+  border-radius: 999px;
+  background: #ffe296;
+  color: #101623;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#ending-restart:hover { background: #fff0bd; }
+
+#status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
